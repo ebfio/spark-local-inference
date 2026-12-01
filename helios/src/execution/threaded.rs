@@ -148,11 +148,9 @@ impl ThreadedExecutor {
         if ranks.is_empty() {
             return Err(invalid("tensor parallelism requires at least two ranks"));
         }
-        if !manifest.persistent_workers.is_empty()
-            || ranks.iter().any(|rank| !rank.persistent_workers.is_empty())
-        {
+        if ranks.iter().any(|rank| !rank.persistent_workers.is_empty()) {
             return Err(invalid(
-                "persistent workers are only supported on single-rank cores",
+                "persistent workers are only supported on rank 0 of a local core",
             ));
         }
         for rank in &ranks {
@@ -628,6 +626,7 @@ fn same_layout(a: &ExecutionManifest, b: &ExecutionManifest) -> bool {
             && b.engram.is_none()
             && b.offload.is_none()
             && b.cache.is_none()
+            && b.persistent_workers.is_empty()
             && a.completion_token_capacity == b.completion_token_capacity
             && a.max_active == b.max_active
             && a.graphs.len() == b.graphs.len()
