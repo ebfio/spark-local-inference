@@ -895,7 +895,8 @@ fn zero_reply_interleaved_with_control_frames_keeps_control_frames() {
     assert!(pending[0].completions[1].is_some(), "COMPLETE recorded on the committed frame");
     assert!(pending[1].ready[0], "READY recorded on the draining frame");
 
-    // A payload on the reply tag is rejected, and an unknown tag is not swallowed.
+    // A payload on the reply tag reaches the caller (zero_kv_pages rejects it), and an
+    // unknown tag is refused by the dispatcher rather than silently dropped.
     sender.send(ZEROED_KV_PAGES, &[1]).unwrap();
     let (tag, bytes) = receiver.wait(false).unwrap();
     assert_eq!((tag, bytes), (ZEROED_KV_PAGES, vec![1]));

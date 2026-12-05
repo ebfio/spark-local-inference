@@ -2282,5 +2282,15 @@ mod zero_page_tests {
                 "plane {index} page 1 must stay byte-identical"
             );
         }
+        for address in addresses {
+            unsafe {
+                driver.check("cuMemFree_v2", (driver.free)(address)).unwrap();
+            }
+        }
+        unsafe {
+            driver
+                .check("cuCtxDestroy_v2", (driver.context_destroy)(context))
+                .unwrap();
+        }
     }
 }
